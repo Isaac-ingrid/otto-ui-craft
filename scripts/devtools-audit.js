@@ -43,14 +43,15 @@ async () => {
   const describe = (el) => {
     const tag = el.tagName.toLowerCase();
     const id = el.id ? "#" + el.id : "";
-    const cls =
-      typeof el.className === "string" && el.className.trim()
-        ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".")
-        : "";
-    const text = (el.innerText || el.textContent || "")
-      .trim()
-      .replace(/\s+/g, " ")
-      .slice(0, 28);
+    const rawCls = (el.getAttribute("class") || "").trim();
+    const cls = rawCls ? "." + rawCls.split(/\s+/).slice(0, 2).join(".") : "";
+    const text =
+      tag === "html" || tag === "body"
+        ? ""
+        : (el.innerText || el.textContent || "")
+            .trim()
+            .replace(/\s+/g, " ")
+            .slice(0, 28);
     return tag + id + cls + (text ? `「${text}」` : "");
   };
 
@@ -179,7 +180,8 @@ async () => {
     item.count++;
     if (item.examples.length < 4) {
       const desc = el ? describe(el) : "";
-      item.examples.push(desc + (note ? `（${note}）` : ""));
+      const entry = desc ? desc + (note ? `（${note}）` : "") : note || "";
+      if (entry) item.examples.push(entry);
     }
   };
 
@@ -267,7 +269,234 @@ async () => {
     }
   }
 
-  // 3. Typography, contrast (strict AA + needs_review), accessibility & touch targets
+  // 2b. Document-level accessibility metadata
+  if (!(doc.getAttribute("lang") || "").trim()) {
+    record("warnings", "missingHtmlLang", "<html> 缺少非空 lang 属性（影响读屏语言、断词与翻译）", null, "<html> 未设置 lang");
+  }
+  if (!(document.title || "").trim()) {
+    record("warnings", "emptyPageTitle", "页面缺少非空 <title> 标题", null, "document.title 为空");
+  }
+
+  // 3. Cohesive helpers for focus-tree, SVG, scrollable regions & fixed bars
+  const NATIVE_FOCUSABLE =
+    "a[href],area[href],button,select,textarea,summary,iframe,audio[controls],video[controls],input:not([type='hidden']),[contenteditable]:not([contenteditable='false' i])";
+
+  const isRenderedEl = (s, r) =>
+    (r.width > 0 || r.height > 0) && s.visibility !== "hidden" && s.display !== "none";
+
+  const parseTabIndex = (el) => {
+    const raw = el.getAttribute("tabindex");
+    if (raw === null) return null;
+    const trimmed = raw.trim();
+    if (!/^[+-]?\d+$/.test(trimmed)) return null;
+    const parsed = parseInt(trimmed, 10);
+    return Number.isFinite(parsed) ? parsed : null;
+  };
+
+  // Detect active native :modal dialogs (browser-inert outside) and ARIA modals (JS focus-trap)
+  const activeNativeModals = [...document.querySelectorAll("dialog[open]")].filter((d) => {
+    try {
+      return d.matches(":modal") && shown(d) && opacityChain(d).alpha > 0.05;
+    } catch (_) {
+      return false;
+    }
+  });
+  const topNativeModal = activeNativeModals.length
+    ? activeNativeModals[activeNativeModals.length - 1]
+    : null;
+
+  const activeAriaModals = [
+    ...document.querySelectorAll("[role='dialog'][aria-modal='true'],[role='alertdialog'][aria-modal='true']"),
+  ].filter(
+    (d) =>
+      d.tagName !== "DIALOG" &&
+      !d.closest("[hidden],[aria-hidden='true'],[inert]") &&
+      shown(d) &&
+      opacityChain(d).alpha > 0.05
+  );
+  const hasActiveAriaModal = activeAriaModals.length > 0;
+  const insideActiveAriaModal = (el) => activeAriaModals.some((m) => m.contains(el));
+
+  const isTabFocusable = (el, s, knownNotHiddenInert = false) => {
+    if (s.display === "none" || s.visibility === "hidden") return false;
+    if (topNativeModal && !topNativeModal.contains(el)) return false;
+    const parsedTab = parseTabIndex(el);
+    if (parsedTab !== null && parsedTab < 0) return false;
+    if (parsedTab === null && !el.matches(NATIVE_FOCUSABLE)) return false;
+    if (el.matches(":disabled")) return false;
+    if (!knownNotHiddenInert && el.closest("[hidden],[inert],dialog:not([open])")) return false;
+    const closedDetails = el.closest("details:not([open])");
+    if (closedDetails && !el.closest("details:not([open]) > summary")) return false;
+    return true;
+  };
+
+  const parseScrollPaddingPx = (raw, axisSize) => {
+    if (!raw || raw === "auto") return 0;
+    const v = raw.trim();
+    if (/^-?\d*\.?\d+px$/i.test(v)) return Math.max(0, parseFloat(v));
+    if (/^-?\d*\.?\d+%$/.test(v)) return Math.max(0, (parseFloat(v) / 100) * axisSize);
+    return null;
+  };
+
+  const docOverflowY = css(doc).overflowY;
+  const bodyOverflowY = css(document.body).overflowY;
+  let rootScrollEl = null;
+  if (!["hidden", "clip"].includes(docOverflowY) && doc.scrollHeight > vh + 80) {
+    rootScrollEl = doc;
+  } else if (
+    ["hidden", "clip"].includes(docOverflowY) &&
+    ["auto", "scroll"].includes(bodyOverflowY) &&
+    document.body.scrollHeight > document.body.clientHeight + 80
+  ) {
+    rootScrollEl = document.body;
+  }
+  const rootScrollPaddingTop = rootScrollEl
+    ? parseScrollPaddingPx(css(rootScrollEl).scrollPaddingTop, vh)
+    : null;
+  const rootScrollPaddingBottom = rootScrollEl
+    ? parseScrollPaddingPx(css(rootScrollEl).scrollPaddingBottom, vh)
+    : null;
+
+  const checkFocusTree = (el, s, rendered) => {
+    if (!rendered) return;
+    const parsedTab = parseTabIndex(el);
+    const isPositiveTab = parsedTab !== null && parsedTab > 0;
+    const candidateFocusable =
+      (parsedTab !== null && parsedTab >= 0) || (parsedTab === null && el.matches(NATIVE_FOCUSABLE));
+    if (!isPositiveTab && !candidateFocusable) return;
+    if (el.closest("[hidden],[inert],dialog:not([open])")) return;
+    if (isPositiveTab && (!topNativeModal || topNativeModal.contains(el))) {
+      record(
+        "warnings",
+        "positiveTabindex",
+        "存在正数 tabindex（破坏自然键盘 Tab 顺序，应改用 DOM 顺序或 tabindex=\"0\"）",
+        el,
+        `tabindex=${parsedTab}`
+      );
+    }
+    if (candidateFocusable && isTabFocusable(el, s, true) && el.closest("[aria-hidden='true']")) {
+      if (hasActiveAriaModal && !insideActiveAriaModal(el)) {
+        record(
+          "needs_review",
+          "ariaHiddenFocusableBehindModal",
+          "活动 ARIA 模态框外部的 aria-hidden=\"true\" 容器含可聚焦控件，请核验焦点陷阱是否阻止键盘 Tab 逃逸到背景",
+          el
+        );
+      } else {
+        record(
+          "confirmed_blockers",
+          "ariaHiddenFocusable",
+          "可聚焦交互元素位于 aria-hidden=\"true\" 自身或祖先内（键盘可达但读屏静默）",
+          el
+        );
+      }
+    }
+  };
+
+  const checkInlineSvg = (el, r) => {
+    if (
+      el.tagName.toLowerCase() !== "svg" ||
+      r.width < 12 ||
+      r.height < 12 ||
+      el.closest("[aria-hidden='true']") ||
+      ["presentation", "none"].includes(el.getAttribute("role") || "")
+    ) {
+      return;
+    }
+    // WAI-ARIA role="img" children are presentational; skip nested <svg> inside role="img" or outer <svg>
+    if (el.parentElement && el.parentElement.closest("[role='img'],svg")) return;
+    const directTitle = [...el.children].find((c) => c.tagName && c.tagName.toLowerCase() === "title");
+    const hasSvgName = Boolean(
+      (el.getAttribute("aria-label") || "").trim() ||
+        (el.getAttribute("aria-labelledby") || "").trim() ||
+        (directTitle && (directTitle.textContent || "").trim())
+    );
+    if (!hasSvgName) {
+      record(
+        "warnings",
+        "unlabeledSvg",
+        "可见内联 <svg> 既未标记装饰隐藏（aria-hidden=\"true\"）也缺少可访问名称（role=\"img\" + title/aria-label）",
+        el
+      );
+    }
+  };
+
+  const checkScrollableRegion = (el, s, r) => {
+    if (
+      !["auto", "scroll"].includes(s.overflowX) ||
+      el.scrollWidth <= el.clientWidth + 8 ||
+      el.clientWidth < 120 ||
+      r.height < 40 ||
+      el.matches("input,textarea,select") ||
+      el.closest("[aria-hidden='true'],[inert],dialog:not([open])")
+    ) {
+      return;
+    }
+    if (topNativeModal && !topNativeModal.contains(el)) return;
+    if (isTabFocusable(el, s)) return;
+    let hasFocusableChild = false;
+    for (const child of el.querySelectorAll(`${NATIVE_FOCUSABLE},[tabindex]`)) {
+      const cr = child.getBoundingClientRect();
+      const cs = css(child);
+      if (isRenderedEl(cs, cr) && isTabFocusable(child, cs)) {
+        hasFocusableChild = true;
+        break;
+      }
+    }
+    if (!hasFocusableChild) {
+      record(
+        "needs_review",
+        "scrollableRegionNotKeyboardFocusable",
+        "横向可滚动区域（如数据表容器）未设 tabindex=\"0\" 且不含可聚焦子控件，纯键盘用户可能无法水平滚动",
+        el,
+        `scrollWidth=${el.scrollWidth}px > clientWidth=${el.clientWidth}px`
+      );
+    }
+  };
+
+  const checkFixedBars = (el, s, r) => {
+    if (
+      (s.position !== "fixed" && s.position !== "sticky") ||
+      s.pointerEvents === "none" ||
+      r.width < vw * 0.75 ||
+      r.height < 24 ||
+      r.height >= vh * 0.5 ||
+      r.bottom <= 4 ||
+      r.top >= vh - 4 ||
+      el.closest("dialog,[role='dialog'],[role='alertdialog'],[aria-modal='true'],[popover]")
+    ) {
+      return;
+    }
+    const anchoredTop = r.top >= -12 && r.top <= 12 && r.bottom < vh * 0.5;
+    const anchoredBottom = r.bottom >= vh - 12 && r.bottom <= vh + 12 && r.top > vh * 0.5;
+    if (!anchoredTop && !anchoredBottom) return;
+    const visibleHeight = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+    if (visibleHeight < 24) return;
+
+    if (visibleHeight > vh * 0.15) {
+      record(
+        "needs_review",
+        "tallFixedBar",
+        "固定/粘性顶底栏高度超过视口 15%，可能挤压正文阅读区，请结合截图核查",
+        el,
+        `${Math.round(visibleHeight)}px / ${vh}px (${Math.round((visibleHeight / vh) * 100)}%)`
+      );
+    }
+    if (s.position === "fixed" && rootScrollEl && visibleHeight >= 36) {
+      const needed = visibleHeight * 0.75;
+      const actual = anchoredBottom ? rootScrollPaddingBottom : rootScrollPaddingTop;
+      if (actual !== null && actual < needed) {
+        record(
+          "needs_review",
+          "fixedBarMissingScrollPadding",
+          `存在固定${anchoredBottom ? "底" : "顶"}栏但根滚动容器未设置匹配的 scroll-padding，键盘 Tab 聚焦元素可能被遮挡（WCAG 2.4.11）`,
+          el,
+          `栏高 ${Math.round(visibleHeight)}px，scroll-padding=${Math.round(actual)}px`
+        );
+      }
+    }
+  };
+
   const nonTextInputs = new Set([
     "hidden",
     "checkbox",
@@ -290,9 +519,13 @@ async () => {
     const s = css(el);
     const r = el.getBoundingClientRect();
     const isVis = r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none";
+    const rendered = isRenderedEl(s, r);
     const { alpha, hasIntermediateGroupOpacity } = isVis
       ? opacityChain(el)
       : { alpha: 0, hasIntermediateGroupOpacity: false };
+
+    // 3.0 Focus-tree integrity: positive tabindex & focusable elements inside aria-hidden="true"
+    checkFocusTree(el, s, rendered);
 
     // 3a. Stuck invisible above-the-fold elements
     if (
@@ -318,7 +551,7 @@ async () => {
 
     if (!isVis || alpha <= 0.05) continue;
 
-    // 3b. Heading hierarchy skips
+    // 3b. Heading hierarchy skips & heading inside <summary>
     if (/^H[1-6]$/.test(tag)) {
       const lvl = parseInt(tag[1], 10);
       if (lastHeadingLevel > 0 && lvl > lastHeadingLevel + 1) {
@@ -330,8 +563,21 @@ async () => {
           `h${lastHeadingLevel} -> h${lvl}`
         );
       }
+      if (el.closest("summary")) {
+        record(
+          "warnings",
+          "headingInsideSummary",
+          "<summary> 内嵌了标题标签（部分读屏将其暴露为按钮并吞掉标题大纲语义）",
+          el
+        );
+      }
       lastHeadingLevel = lvl;
     }
+
+    // 3b2-3b4. Inline SVG, horizontally scrollable regions, and persistent fixed/sticky bars
+    checkInlineSvg(el, r);
+    checkScrollableRegion(el, s, r);
+    checkFixedBars(el, s, r);
 
     // 3c. Narrow viewport input font-size heuristic for iOS Safari zoom risk
     const isTextControl =
@@ -516,6 +762,20 @@ async () => {
   )) {
     if (dlg.closest("[hidden],[aria-hidden='true'],[inert]") || !shown(dlg) || opacityChain(dlg).alpha <= 0.05) {
       continue;
+    }
+    if (dlg.tagName === "DIALOG") {
+      let isModalDlg = false;
+      try {
+        isModalDlg = dlg.matches(":modal");
+      } catch (_) {}
+      if (isModalDlg && (dlg.getAttribute("role") === "dialog" || dlg.hasAttribute("aria-modal"))) {
+        record(
+          "warnings",
+          "redundantDialogAria",
+          "原生模态 <dialog> 已自带 dialog 语义与 aria-modal，无需叠写 role=\"dialog\" 或 aria-modal",
+          dlg
+        );
+      }
     }
     const buttons = [
       ...dlg.querySelectorAll("button,[role='button'],input[type='submit'],input[type='button']"),

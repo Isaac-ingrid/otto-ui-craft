@@ -35,9 +35,9 @@
    - Agent 与 MCP 主机共盘时传 `evaluate_script(pageId, sourcePath: "<SKILL_DIR>/scripts/devtools-audit.js")`（默认 `format: "function"`）；**不共盘或跨容器时改为读取文件内容后传内联 `function`**。
    - 返回结果位于文本响应的 JSON 代码块内，需显式解析；同步查看 `list_console_messages(pageId, types: ["error", "issue"], includePreservedMessages: true)` 与 `list_network_requests(pageId)`。
 2. **按三类结果处置（不再机械清零未确认提示）**：
-   - `confirmed_blockers`：高置信客观阻断（溢出、破损图、加载失败字体、无标签表单、硬裁切弹窗、纯色背景严重低对比度），逐条核实修复；
-   - `needs_review`：图上文字对比度、组透明、可滚动弹窗、根容器 `overflow-x: hidden/clip`、窄屏 `<16px` 输入框 iOS 缩放风险，必须结合截图/滚动/Tab 人工核实；
-   - `coverage`：将扫描节点数、已检对比度数、待人工复核数如实写入交付说明。
+   - `confirmed_blockers`：高置信客观阻断（溢出、破损图、加载失败字体、无标签表单、`aria-hidden="true"` 内含可聚焦元素、硬裁切弹窗、纯色背景严重低对比度），逐条核实修复；
+   - `needs_review`：图上文字对比度、组透明、可滚动弹窗、活动 ARIA 模态框背后的 `aria-hidden` 焦点陷阱、根容器 `overflow-x: hidden/clip`、窄屏 `<16px` 输入框 iOS 缩放风险、纯键盘不可滚的横向滚区、过高固定栏（>15% 视口）及缺 `scroll-padding` 的固定栏，必须结合截图/滚动/Tab 人工核实；
+   - `warnings` & `coverage`：审视正数 `tabindex`、缺 `<html lang>`/`<title>`、未标语义 `<svg>`、`<summary>` 嵌标题、模态 `<dialog>` 冗余 ARIA 等提示，并将扫描节点数、已检对比度数、待人工复核数如实写入交付说明。
 3. **样式层叠核对**：先 `take_snapshot(pageId)` 获取最新 `uid`，再调用 `get_css_styles(pageId, uid, computedProperties: ["font-size", "line-height", "padding-top", "background-color"])`；结果默认每页 10 条规则，追来源冲突时再翻 `pageIdx`。
 
 ---

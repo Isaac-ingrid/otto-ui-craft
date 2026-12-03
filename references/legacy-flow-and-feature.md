@@ -26,7 +26,8 @@
 
 ### 硬性纪律
 - 严禁用 `<iframe>` 把静态原型嵌入生产代码；
-- 严禁整段搬运原型硬编码 CSS，或引入与仓库重复的组件/图标库。
+- 严禁整段搬运原型硬编码 CSS，或引入与仓库重复的组件/图标库；
+- **现代原生能力框架适配**：SSR 中守卫 `window`/`HTMLElement`，polyfill 仅在特性检测失败后按需动态 `import()`（不从 `node_modules` 硬拷贝）；在 React/Vue 中通过 ref 调用原生 `showModal()`，用 `useId()` 生成每实例唯一 ID（用于 CSS `anchor-name` 时须加 `--` 前缀并移除 React 18 生成的冒号以符合 `<dashed-ident>` 语法）；保持 `:root` 与 `@starting-style` 位于顶层非 scoped 样式，防止被框架作用域编译破坏。
 
 ### 动手前必建：原型 → 工程组件对照表
 | 原型区域 | 复用仓库已有组件与 Props | 映射既有 Token / 样式体系 | 需补齐的真实交互与异常态 |

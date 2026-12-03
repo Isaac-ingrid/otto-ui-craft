@@ -318,6 +318,167 @@ server.close();
         # Warning: strict 44px touch target
         self.assertIn("smallTouchTargets", warning_rules)
 
+    def test_audit_modern_web_a11y_and_scroll_probes(self) -> None:
+        # Non-modal page verifying real blockers, needs_review, warnings, and clean non-empty examples
+        bad_fixture = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+          html, body { margin: 0; background: #fff; color: #111; }
+          /* Putting scroll-padding on body must NOT silence missing html scroll-padding */
+          body { scroll-padding-bottom: 180px; }
+          .top-bar { position: fixed; top: 0; left: 0; right: 0; height: 48px; background: #111; color: #fff; }
+          .fixed-bar { position: fixed; bottom: 0; left: 0; right: 0; height: 150px; background: #111; color: #fff; }
+          .scroll-box { width: 260px; overflow-x: auto; border: 1px solid #333; }
+          .scroll-inner { width: 700px; height: 60px; }
+          main { min-height: 1400px; padding: 64px 16px 16px; }
+        </style></head><body>
+          <header class="top-bar">固定顶栏</header>
+          <main>
+            <h1>主标题</h1>
+            <div aria-hidden="true"><button type="button" tabindex="">非法空tabindex原生按钮仍可聚焦</button></div>
+            <button type="button" tabindex="2">正数TabIndex</button>
+            <details open><summary><h2>折叠内标题</h2></summary><p>内容</p></details>
+            <svg class="icon-alert" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>
+            <!-- Hidden button & negative tabindex inside scroll-box must NOT hide missing keyboard scrollability -->
+            <div class="scroll-box">
+              <div class="scroll-inner">
+                不可键盘横滚的宽表格内容
+                <button type="button" hidden>隐藏按钮</button>
+                <span tabindex="-2">负值tabindex</span>
+              </div>
+            </div>
+          </main>
+          <footer class="fixed-bar">过高且无 html scroll-padding 的固定底栏</footer>
+        </body></html>"""
+
+        res = self._run_cdp_probe(bad_fixture, AUDIT_JS, width=390, height=844, mobile=True)
+        blocker_map = {item["rule"]: item for item in res["confirmed_blockers"]}
+        review_map = {item["rule"]: item for item in res["needs_review"]}
+        warning_map = {item["rule"]: item for item in res["warnings"]}
+
+        self.assertEqual(res["status"], "HAS_CONFIRMED_BLOCKERS")
+        self.assertIn("ariaHiddenFocusable", blocker_map)
+        self.assertIn("scrollableRegionNotKeyboardFocusable", review_map)
+        self.assertIn("tallFixedBar", review_map)
+        self.assertIn("fixedBarMissingScrollPadding", review_map)
+        # Both top and bottom fixed bars flagged (body scroll-padding ignored)
+        self.assertGreaterEqual(review_map["fixedBarMissingScrollPadding"]["count"], 2)
+        self.assertIn("missingHtmlLang", warning_map)
+        self.assertIn("emptyPageTitle", warning_map)
+        self.assertIn("positiveTabindex", warning_map)
+        self.assertIn("headingInsideSummary", warning_map)
+        self.assertIn("unlabeledSvg", warning_map)
+        # Verify examples quality: non-empty, SVG class preserved, no full-page innerText dump on <html>
+        for group in (res["confirmed_blockers"], res["needs_review"], res["warnings"]):
+            for item in group:
+                self.assertTrue(item["examples"], msg=f"Missing examples for {item['rule']}")
+                for ex in item["examples"]:
+                    self.assertTrue(ex.strip(), msg=f"Blank example string for {item['rule']}")
+        self.assertTrue(any(".icon-alert" in ex for ex in warning_map["unlabeledSvg"]["examples"]))
+        self.assertFalse(any("主标题" in ex for ex in warning_map["missingHtmlLang"]["examples"]))
+
+    def test_audit_modal_contexts_and_fixed_bar_edge_cases(self) -> None:
+        # 1. Third-party modal with #root[aria-hidden="true"]: background downgrades to needs_review,
+        #    while aria-hidden focusable button INSIDE modal remains confirmed_blocker.
+        third_party_modal = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>第三方弹窗</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1"><style>
+          body { margin: 0; background: #fff; color: #111; }
+          .modal { position: fixed; top: 40px; left: 20px; right: 20px; background: #fff; border: 1px solid #111; padding: 16px; }
+          button { min-width: 44px; min-height: 44px; color: #111; background: #eee; }
+        </style></head><body>
+          <div id="root" aria-hidden="true">
+            <button type="button">背景主按钮</button>
+            <a href="#x">背景链接</a>
+          </div>
+          <div class="modal" role="dialog" aria-modal="true" aria-label="确认框">
+            <button type="button">正常确认</button>
+          </div>
+        </body></html>"""
+        res_3p = self._run_cdp_probe(third_party_modal, AUDIT_JS, width=390, height=844, mobile=True)
+        self.assertEqual(res_3p["confirmed_blockers"], [])
+        self.assertIn("ariaHiddenFocusableBehindModal", {x["rule"] for x in res_3p["needs_review"]})
+
+        # 2. Native showModal() dialog: outside aria-hidden button is browser-inert (no blocker),
+        #    while redundant role="dialog"/aria-modal on <dialog> triggers warning,
+        #    and aria-hidden focusable button INSIDE the open modal still triggers confirmed_blocker.
+        native_modal = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>原生模态</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1"><style>
+          body { margin: 0; background: #fff; color: #111; }
+          button { min-width: 44px; min-height: 44px; color: #111; background: #eee; }
+        </style></head><body>
+          <div aria-hidden="true"><button type="button">被原生showModal自动inert的外部按钮</button></div>
+          <dialog id="m" role="dialog" aria-modal="true">
+            <p>弹窗正文</p>
+            <button type="button" aria-hidden="true">弹窗内非法隐藏按钮</button>
+            <button type="button">确定</button>
+          </dialog>
+          <script>document.getElementById('m').showModal();</script>
+        </body></html>"""
+        res_native = self._run_cdp_probe(native_modal, AUDIT_JS, width=390, height=844, mobile=True)
+        native_blockers = {x["rule"]: x for x in res_native["confirmed_blockers"]}
+        native_warnings = {x["rule"] for x in res_native["warnings"]}
+        self.assertIn("ariaHiddenFocusable", native_blockers)
+        self.assertEqual(native_blockers["ariaHiddenFocusable"]["count"], 1)
+        self.assertIn("redundantDialogAria", native_warnings)
+
+        # 3. Dashboard with html/body overflow:hidden (internal scroll pane) + fixed bar must NOT false-positive
+        dashboard_100dvh = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>工作台</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1"><style>
+          html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; color: #111; }
+          .fixed-bar { position: fixed; bottom: 0; left: 0; right: 0; height: 56px; background: #111; color: #fff; }
+          .pane { height: 100%; overflow-y: auto; }
+          .tall { height: 1500px; }
+        </style></head><body>
+          <div class="pane"><div class="tall">内部独立滚动区</div></div>
+          <footer class="fixed-bar">工作台状态栏</footer>
+        </body></html>"""
+        res_dash = self._run_cdp_probe(dashboard_100dvh, AUDIT_JS, width=390, height=844, mobile=True)
+        self.assertEqual(res_dash["confirmed_blockers"], [])
+        self.assertEqual(res_dash["needs_review"], [])
+
+    def test_audit_clean_modern_page_has_zero_false_positives(self) -> None:
+        clean_fixture = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>干净现代页面</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1"><style>
+          /* Percentage scroll-padding (10% of 844px = 84.4px >= 56px * 0.75) */
+          html { scroll-padding-bottom: 10%; background: #fff; color: #111; }
+          body { margin: 0; font-size: 16px; line-height: 1.6; }
+          .offscreen-top { position: fixed; top: 0; left: 0; right: 0; height: 160px; transform: translateY(-100%); background: #111; color: #fff; }
+          .offscreen-bot { position: fixed; bottom: 0; left: 0; right: 0; height: 160px; transform: translateY(100%); background: #111; color: #fff; }
+          .fixed-bar { position: fixed; bottom: 0; left: 0; right: 0; height: 56px; background: #111; color: #fff; display: flex; align-items: center; padding: 0 16px; }
+          .scroll-box { width: 260px; overflow-x: auto; border: 1px solid #333; }
+          .scroll-inner { width: 700px; height: 60px; }
+          main { min-height: 1200px; padding: 16px; }
+          button { min-width: 44px; min-height: 44px; color: #111; background: #eee; border: 1px solid #444; }
+        </style></head><body>
+          <header class="offscreen-top">滚出视口的自动隐藏顶栏</header>
+          <main>
+            <h1>干净示例</h1>
+            <div aria-hidden="true"><button type="button" tabindex="-1">已移出焦点树</button></div>
+            <div aria-hidden="true" class="scroll-box"><div class="scroll-inner">装饰性横滚不要求tabindex</div></div>
+            <button type="button" aria-label="保存">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>
+            </button>
+            <span role="img" aria-label="评分 4.5">
+              <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>
+            </span>
+            <svg role="img" width="24" height="24" viewBox="0 0 24 24">
+              <title>复合状态图标</title>
+              <svg width="16" height="16" viewBox="0 0 16 16"><rect width="16" height="16"/></svg>
+            </svg>
+            <details><summary>常见问题说明</summary><p>展开正文</p></details>
+            <div class="scroll-box" tabindex="0" role="region" aria-label="横向明细表"><div class="scroll-inner">键盘可滚表格</div></div>
+            <dialog open role="dialog" aria-label="非模态面板"><p>非模态</p><button type="button">关闭</button></dialog>
+            <dialog id="clean-dlg" role="alertdialog" aria-labelledby="dlg-t"><h2 id="dlg-t">确认操作</h2><button type="button">确定</button></dialog>
+          </main>
+          <footer class="fixed-bar">紧凑固定底栏</footer>
+          <div class="offscreen-bot">收起的底部面板</div>
+          <script>document.getElementById('clean-dlg').showModal();</script>
+        </body></html>"""
+
+        res = self._run_cdp_probe(clean_fixture, AUDIT_JS, width=390, height=844, mobile=True)
+        self.assertEqual(res["confirmed_blockers"], [])
+        self.assertEqual(res["needs_review"], [])
+        self.assertEqual(res["warnings"], [])
+        self.assertEqual(res["status"], "CLEAN_CHECKED_SCOPE")
+
     def test_extract_tokens_walks_layer_and_reports_coverage(self) -> None:
         fixture = """<!doctype html><html><head><meta charset="utf-8"><style>
           @layer tokens { :root { --brand-primary: #14532d; } }

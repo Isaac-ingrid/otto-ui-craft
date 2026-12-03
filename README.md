@@ -65,7 +65,7 @@ npx skills add Isaac-ingrid/otto-ui-craft
 - **三档权限闸，先定边界再动手**：将操作分成「零写入只读」「不改源码仅落盘取证」「获授权测试环境可写与交互验证」三档，避免只读评审意外落盘或触发真实业务写入。
 - **按场景做设计，不套单一风格**：说服型官网按需选用视觉锚点与配图融合；高密度后台按 4 类决策维度排布，优先照顾跨行比较和异常定位；消费 App 与移动工具优先保证单手顺手和短路径。
 - **按 `chrome-devtools-mcp 1.14.0` 核对的实机检查**：明确单次 `emulate` 全量传参、`mock_network` 文件响应与 `GET/HEAD` 限制、`get_css_styles` 分页与 `computedProperties` 用法，以及测完后显式清理并复查的步骤。
-- **三分级探针与样式核对**：`devtools-audit.js` 只把高置信度的客观问题标为确认阻断，将图上文字对比度、可滚弹窗、根容器横溢裁切和 iOS 缩放风险归入 `needs_review` 并输出 `coverage`；`extract-design-tokens.js` 递归采集运行态样式，用于核对线上表现与仓库主题配置的偏差。
+- **三分级探针与样式核对**：`devtools-audit.js` 只把高置信度客观阻断（溢出、破图、缺标签、`aria-hidden` 内可聚焦控件、硬裁切弹窗等）标为 `confirmed_blockers`，将图上文字对比度、可滚弹窗、根容器横溢裁切、iOS 缩放风险、键盘不可滚横向区域与固定栏遮挡风险归入 `needs_review`，并输出 `warnings` 与 `coverage`；`extract-design-tokens.js` 递归采集运行态样式，用于核对线上表现与仓库主题配置的偏差。
 - **带隔离保护的对比页脚本**：`build_compare.py` 对内联脚本数据做 HTML 上下文安全编码，默认给未知原型 iframe 加沙箱隔离，默认拒绝覆盖已有文件（需显式传 `--force`），并区分纯静态截图对比和需要同源 HTTP 的交互预览。
 
 ---
