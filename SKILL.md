@@ -4,7 +4,7 @@ description: >-
   针对可渲染 Web UI 的布局、任务流、交互、响应式与视觉验收：输出对比页、翻新界面、DESIGN.md 与审计报告。设计翻新官网、工作台、表单组件或排查键盘焦点与响应缺陷时使用；不用于非 UI 审查（otto-code-review）、纯文稿改写（otto-humanize）或明确的单行微调。
 license: MIT
 compatibility: >-
-  宿主中立（兼容任意支持 SKILL.md 的 Agent）；离线对比页脚本仅需 Python 3.10+ 标准库；实机核验按 chrome-devtools-mcp 1.14.0 协议核对（网络模拟需 --categoryNetworkMocks），缺少 MCP 时退回可用浏览器工具或如实标注未实机验证。已在 Windows（Python 3.14 / Node 24 / 本地 Chrome）验证脚本与浏览器行为测试，macOS 与 Linux 待实机验证。
+  宿主中立（兼容任意支持 SKILL.md 的 Agent）；离线对比页脚本仅需 Python 3.10+ 标准库；实机核验按 chrome-devtools-mcp 1.14.0 协议核对（网络模拟需 --categoryNetworkMocks），缺少 MCP 时退回可用浏览器工具或如实标注未实机验证。已在 Windows 与 macOS（Python 3.14 / Node 24 / 本地 Chrome）验证脚本与浏览器行为测试，Linux 待实机验证。
 metadata:
   version: "1.2.0"
 ---
