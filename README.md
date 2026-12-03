@@ -19,7 +19,7 @@
 **或用命令行 / 本地目录挂载：**
 
 ```bash
-npx skills add <owner>/otto-ui-craft
+npx skills add Isaac-ingrid/otto-ui-craft
 ```
 
 也可以直接把本目录克隆到本地 Skills 目录，或在宿主的 `skills.json` 里注册它的上级目录。
