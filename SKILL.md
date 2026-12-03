@@ -6,19 +6,19 @@ license: MIT
 compatibility: >-
   宿主中立（兼容任意支持 SKILL.md 的 Agent）；离线对比页脚本仅需 Python 3.10+ 标准库；实机渲染检测、样式反推与异常态模拟依赖 Chrome DevTools MCP（建议启用 --categoryNetworkMocks），缺少 MCP 时退回可用浏览器工具或如实标注未实机验证。已在 Windows（Python 3.14 / Node 24）完成脚本与单测验证，macOS 与 Linux 待实机验证。
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # otto-ui-craft
 
 `<SKILL_DIR>` 指当前 Skill 的绝对目录；`<python>` 指 Python 3.10+（macOS/Linux 通常为 `python3`，Windows 通常为 `py -3` 或 `python`）。
 
-本 Skill 以「明确设计北极星 + 反 AI 塑料感精修 + Chrome DevTools MCP 实机闭环」推进界面设计与工程翻新。
+本 Skill 以「高张力设计北极星 + 真实主视觉与字体工艺 + Chrome DevTools MCP 实机闭环」推进界面设计与工程翻新。
 
 **核心纪律**：
-- **按需加载**：先按路由表只读本次命中的参考文件，不预读无关文档。
-- **边界先行**：老项目必须先锁业务红线；未确认主观方向且未获直接执行授权时，在方案确认点停下。
-- **眼见为实**：以真实浏览器截图、自动探针与交互走查为准，严禁在无图或无运行环境下宣称验收通过。
+- **克制不等于素白平庸**：克制是把 90% 的视觉力量砸在 1–2 个极有气场的主视觉、排版反差与材质细节上，而不是把整页磨成干瘪白板。
+- **按需加载与边界先行**：只读本次路由命中的专册；老项目先锁业务红线；未获直接授权时在方向确认点停下。
+- **眼见为实与美学拔高**：探针清零只是 7 分底线，之后必须对着实机截图做美学拔高或独立盲审；无实机环境时严禁虚报通过。
 
 ---
 
@@ -29,7 +29,7 @@ metadata:
 | 任务场景 | 执行边界 | 按需加载参考 |
 | --- | --- | --- |
 | **点名小改动**（文案/数值/指定间距颜色） | 直接改；涉及样式仅复看相邻区，不定方向不盲审 | 无 |
-| **新页面 / 艺术官网 / 多方向对比** | 五步主流程；要求对比时做 3 套真差异方案 | [方向与艺术锚点](references/direction-and-art-anchors.md)、[DevTools 闭环](references/devtools-verification.md) |
+| **新页面 / 艺术官网 / 多方向对比** | 五步主流程；主视觉严禁简笔画 SVG；对比做 3 套真差异方案 | [方向与艺术锚点](references/direction-and-art-anchors.md)、[视觉工艺与素材](references/visual-craft-and-media.md)、[DevTools 闭环](references/devtools-verification.md) |
 | **后台 / 控制台 / 桌面工具工作台** | 禁用 4 张 KPI 假卡模板，按对象选 10 套骨架 | [后台与工作台](references/workspace-dashboards.md)、[DevTools 闭环](references/devtools-verification.md) |
 | **表单、浮层弹窗、异常态与移动端** | 11 态状态机、焦点陷阱、安全区与 `mock_network` | [好用性表单与浮层](references/usability-forms-overlays.md) |
 | **单组件打磨 / 卡片容器 / 氛围特效** | 聚焦唯一主角，19 套卡片容器与 6 类 GPU 特效 | [组件卡片与克制特效](references/component-cards-effects.md) |
@@ -42,7 +42,7 @@ metadata:
 | **老项目纯视觉翻新（Tier 1 / 2）** | 优化视觉层级与四态，**锁死接口、路由与流程** | [老项目视觉翻新](references/legacy-visual-renovation.md)、[DevTools 闭环](references/devtools-verification.md) |
 | **改流程 / 加新功能 / 原型落工程** | 沿用项目既有视觉与组件库，**不搬运原型 CSS** | [流程新功能与原型落地](references/legacy-flow-and-feature.md)、[DevTools 闭环](references/devtools-verification.md) |
 | **沉淀合并 `DESIGN.md` / 多页扩展** | DevTools 提取 Token 仲裁；锁共享壳再并行分工 | [设计规范与多页扩展](references/design-system-and-scaling.md) |
-| **去 AI 塑料感精修** | 12 条黑名单清扫、3 步结构减法与光学细节 | [精修与去塑料感](references/polish-and-antislop.md) |
+| **去 AI 塑料感与美学精修** | 12 条黑名单清扫、反干瘪白板病与光学细节 | [精修与去塑料感](references/polish-and-antislop.md)、[视觉工艺与素材](references/visual-craft-and-media.md) |
 | **盲审派发 / 主观回改（如“不够高级”）** | 主 Agent 与隔离评审严格分卷，避免视角污染 | 主 Agent 读 [盲审派发与回改](references/review-handoff-and-revision.md)；评审读 [盲审手册](references/blind-reviewer-manual.md) |
 | **只读 UI/UX 评审** | 仅采集证据并按严重度报告后**停止**，不改代码 | [盲审手册](references/blind-reviewer-manual.md)、[DevTools 闭环](references/devtools-verification.md) |
 
@@ -58,13 +58,13 @@ metadata:
 
 3. **确认停止点**：未获直接执行授权且视觉方向未确认时，将上述决定压缩为 4–6 行（或对比页）发给用户并停下等待；全程只确认一次。
 
-### Step 2：实现与结构减法
+### Step 2：主视觉前置、实现与结构减法
 
-1. 先打通代表页与端到端主路径（含空、加载、报错、成功态），不只做静态默认态。
+1. **先备主视觉再排版**：严禁用粗糙手写多边形 SVG 冒充地图、器物或插画；有生图能力时优先按锚点定制无字主视觉并无缝融合背景，无生图能力时靠超大刊物排版与真实交互切片撑场（见 [视觉工艺与素材](references/visual-craft-and-media.md)）。
 
-2. **空间优先于边框**：先用留白、对齐与字阶分组；框线只留给可点卡片、输入控件与浮层，严禁卡片套娃。
+2. 先打通代表页与端到端主路径（含空、加载、报错、成功态），按高审美中西文字体配对拉开字号与字重反差，主动控制中文断行防孤字。
 
-3. 颜色、字号、间距与圆角收敛为少量变量；数据列强制 `tabular-nums`；严禁编造虚假业务指标。
+3. **空间优先于边框**：先用留白、对齐与字阶分组；框线只留给可点卡片、输入控件与浮层，严禁卡片套娃与编造虚假业务指标。
 
 ### Step 3：Chrome DevTools MCP 实机取证与探针
 
@@ -74,9 +74,9 @@ metadata:
 
 3. 用 `take_snapshot` 与 `click` / `fill_form` / `press_key` 实测主路径和键盘焦点闭环；有网络依赖时用 `mock_network` 验收空态与 500 报错恢复，用 `emulate` 检查暗黑模式与减弱动效。
 
-### Step 4：AI-Slop 精修与独立盲审
+### Step 4：AI-Slop 精修、美学拔高与独立盲审
 
-1. 对照 [精修与去塑料感](references/polish-and-antislop.md) 删去多余边框与模板装饰。
+1. **探针清零只是 7 分底线**：对照 [精修与去塑料感](references/polish-and-antislop.md) 清除塑料感，并对照 [视觉工艺与素材](references/visual-craft-and-media.md) 的「美学拔高五问」对着实机截图拉升主视觉张力、材质纵深与三秒记忆点（警惕“干瘪白板病”）。
 
 2. 新建页面、整体改版或标杆页，按 [盲审派发与回改](references/review-handoff-and-revision.md) 派发隔离评审者（标准 1 轮；深度冲 9 分模式最多 3 轮并同路径 UX 复核）。
 

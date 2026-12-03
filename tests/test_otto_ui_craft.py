@@ -155,6 +155,13 @@ class TestDevToolsScriptsAndStructure(unittest.TestCase):
         self.assertEqual(data["skill_name"], "otto-ui-craft")
         self.assertGreaterEqual(len(data["evals"]), 3)
 
+        # Verify v1.1.0 visual craft manual and new audit rules exist
+        craft_doc = SKILL_DIR / "references" / "visual-craft-and-media.md"
+        self.assertTrue(craft_doc.is_file())
+        audit_js = (SCRIPTS_DIR / "devtools-audit.js").read_text(encoding="utf-8")
+        self.assertIn("crudeLargeSvgPlaceholder", audit_js)
+        self.assertIn("belowFoldHeadingClipped", audit_js)
+
 
 if __name__ == "__main__":
     unittest.main()

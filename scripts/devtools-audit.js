@@ -555,6 +555,41 @@ async () => {
     }
   }
 
+  // Crude large polygon-only SVG pretending to be a map / hero illustration
+  for (const svg of document.querySelectorAll("svg")) {
+    if (!shown(svg) || effectiveOpacity(svg) <= 0.05) continue;
+    const r = svg.getBoundingClientRect();
+    if (r.width < 280 || r.height < 180) continue;
+    const polygons = svg.querySelectorAll("polygon").length;
+    const paths = svg.querySelectorAll("path").length;
+    if (polygons >= 3 && paths <= 6) {
+      record(
+        "slopSignals",
+        "crudeLargeSvgPlaceholder",
+        "检测到较大尺寸的多边形简笔画 SVG（疑似用粗糙矢量冒充地图/插画，建议替换为定制生图、实景摄影或真实界面切片）",
+        svg,
+        `${Math.round(r.width)}×${Math.round(r.height)}px, ${polygons} polygons`
+      );
+    }
+  }
+
+  // Awkward heading clipped right across the bottom edge of initial desktop viewport
+  if (vw >= 1024 && vh >= 700) {
+    for (const h of document.querySelectorAll("h1,h2,h3")) {
+      if (!shown(h) || effectiveOpacity(h) <= 0.05) continue;
+      const r = h.getBoundingClientRect();
+      if (r.top > vh - 72 && r.top < vh - 4 && r.bottom > vh + 4) {
+        record(
+          "warnings",
+          "belowFoldHeadingClipped",
+          "下一区块标题刚好在首屏底边被腰斩裁断（建议微调首屏高度或上下留白，让首屏自然收束）",
+          h,
+          `top=${Math.round(r.top)}px / vh=${vh}px`
+        );
+      }
+    }
+  }
+
   const toList = (map) => [...map.values()];
   const blockers = toList(buckets.blockers);
   const warnings = toList(buckets.warnings);
