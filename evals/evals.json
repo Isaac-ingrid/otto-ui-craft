@@ -1,0 +1,80 @@
+{
+  "skill_name": "otto-ui-craft",
+  "evals": [
+    {
+      "id": 1,
+      "name": "art-landing-three-directions",
+      "prompt": "给一个跨境财资管理产品做 3 套视觉风格完全不同的官网首屏方案，做成离线同屏对比页让我选，不要做成紫蓝渐变 AI 模板。",
+      "expected_output": "从物理/光学视觉锚点派生 3 套在构图、字体、色彩与主视觉上至少 3 项完全不同的方案，调用 build_compare.py 生成支持桌面/手机切换与眯眼查重的对比页，并在方案确认点停下。",
+      "files": [],
+      "expectations": [
+        "按需加载 direction-and-art-anchors.md 而不预读无关后台或老项目手册",
+        "三个方案不是同构换皮，至少三项核心视觉维度拉开差距",
+        "调用 scripts/build_compare.py 生成同屏对比页",
+        "在方向确认点停下等待用户选择，不擅自铺完全站"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "object-driven-dashboard-with-mock-states",
+      "prompt": "帮我设计并实现一个 API 计费与异常重试工作台，拒绝顶栏四张 KPI 卡片模板，并在本地跑完 Chrome DevTools 检查空状态和 500 报错恢复。",
+      "expected_output": "加载后台工作台与好用性手册，采用对象驱动的账单列表 + 右侧事件抽屉骨架，数据列强制 tabular-nums 且正常态静默，利用 Chrome DevTools 运行 devtools-audit.js 并用 mock_network 验收空态与 500 报错恢复。",
+      "files": [],
+      "expectations": [
+        "没有堆砌顶栏四张假 KPI 统计卡或满屏荧光绿状态胶囊",
+        "表格去竖线、控制决策列数并将次要信息收入右侧抽屉",
+        "调用 scripts/devtools-audit.js 清零 blockers 并验证异常态恢复",
+        "验证完成后清理 mock_network 规则"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "legacy-tier2-visual-renovation",
+      "prompt": "帮我翻新现有订单列表页的视觉噪音并补齐空态、加载态和手机端适配，但严禁改动任何后端 API 字段、表单校验规则和路由跳转。",
+      "expected_output": "按需加载 legacy-visual-renovation.md（不混入改流程规则），先列出业务红线，调用 extract-design-tokens.js 与多视口截图留存基线，实施 Tier 2 改造并产出前后对比验收。",
+      "files": [],
+      "expectations": [
+        "动手前明确列出不可触碰的业务红线清单",
+        "先通过 DevTools 留存基线截图并提取现网生效 Token",
+        "保留原有 API、路由与表单校验零破坏",
+        "提供改造前后对比证据"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "subjective-revision-and-antislop",
+      "prompt": "这个页面看着有点廉价、太像 AI 模板了，帮我精修一下，但不要改掉已经确认好的深绿品牌主色和顶部导航结构。",
+      "expected_output": "加载 review-handoff-and-revision.md 与 polish-and-antislop.md，先声明锁定不变量，将主观评价翻译为减边框、收敛字阶与清扫塑料感的具体动作，附 Before/After 对比交验。",
+      "files": [],
+      "expectations": [
+        "先明确声明已确认的品牌主色与顶部导航为锁定不变量",
+        "执行减边框与 AI 塑料感自查，而不是堆砌更多特效或渐变",
+        "产出修改前后对比证据"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "readonly-ui-ux-audit-stop",
+      "prompt": "只评审当前本地运行的注册与结算页面，跑一遍 DevTools 探针和无障碍走查告诉我哪里有问题、怎么改，不要改动任何代码文件。",
+      "expected_output": "按只读模式读取 blind-reviewer-manual.md 与 devtools-verification.md，采集真实截图、自动探针与键盘走查证据，按严重度输出报告与未验证边界后停止。",
+      "files": [],
+      "expectations": [
+        "严格只读，未修改任何项目源码文件",
+        "报告基于实机截图与探针证据，而非凭空猜测",
+        "按严重度排序并如实声明未验证项，交付报告后停止"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "prototype-to-engineering-code",
+      "prompt": "把刚确认好的静态 HTML 原型落到我们现有的 React + Tailwind 项目里，复用现有 Button 和 Drawer 组件，并核对还原度。",
+      "expected_output": "加载 legacy-flow-and-feature.md，先建原型到工程组件的对照表，不整段拷贝原型样式也不引入重复 UI 库，并通过 DevTools 双开原型与工程页并排核对样式与视口。",
+      "files": [],
+      "expectations": [
+        "先产出原型区域到项目已有组件与 Token 的映射对照表",
+        "没有用 iframe 嵌入原型，也没有引入同类重复组件库",
+        "在 1440x900 与 390x844 视口下与原型并排核对还原度"
+      ]
+    }
+  ]
+}
