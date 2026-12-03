@@ -1,109 +1,100 @@
 ---
 name: otto-ui-craft
 description: >-
-  全链路 UI/UX 设计、老项目安全翻新与 Chrome DevTools MCP 实机验收：输出视觉方向、同屏对比页、DESIGN.md 与可运行界面。新建官网、工作台或组件，翻新存量界面、去 AI 塑料感或盲审体验时使用；不用于纯后端逻辑、代码质量审查（交给 otto-code-review）或纯文稿润色（交给 otto-humanize）。
+  针对可渲染 Web UI 的布局、任务流、交互、响应式与视觉验收：输出对比页、翻新界面、DESIGN.md 与审计报告。设计翻新官网、工作台、表单组件或排查键盘焦点与响应缺陷时使用；不用于非 UI 审查（otto-code-review）、纯文稿改写（otto-humanize）或明确的单行微调。
 license: MIT
 compatibility: >-
-  宿主中立（兼容任意支持 SKILL.md 的 Agent）；离线对比页脚本仅需 Python 3.10+ 标准库；实机渲染检测、样式反推与异常态模拟依赖 Chrome DevTools MCP（建议启用 --categoryNetworkMocks），缺少 MCP 时退回可用浏览器工具或如实标注未实机验证。已在 Windows（Python 3.14 / Node 24）完成脚本与单测验证，macOS 与 Linux 待实机验证。
+  宿主中立（兼容任意支持 SKILL.md 的 Agent）；离线对比页脚本仅需 Python 3.10+ 标准库；实机核验按 chrome-devtools-mcp 1.14.0 协议核对（网络模拟需 --categoryNetworkMocks），缺少 MCP 时退回可用浏览器工具或如实标注未实机验证。已在 Windows（Python 3.14 / Node 24 / 本地 Chrome）验证脚本与浏览器行为测试，macOS 与 Linux 待实机验证。
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # otto-ui-craft
 
-`<SKILL_DIR>` 指当前 Skill 的绝对目录；`<python>` 指 Python 3.10+（macOS/Linux 通常为 `python3`，Windows 通常为 `py -3` 或 `python`）。
-
-本 Skill 以「高张力设计北极星 + 真实主视觉与字体工艺 + Chrome DevTools MCP 实机闭环」推进界面设计与工程翻新。
-
-**核心纪律**：
-- **克制不等于素白平庸**：克制是把 90% 的视觉力量砸在 1–2 个极有气场的主视觉、排版反差与材质细节上，而不是把整页磨成干瘪白板。
-- **按需加载与边界先行**：只读本次路由命中的专册；老项目先锁业务红线；未获直接授权时在方向确认点停下。
-- **眼见为实与美学拔高**：探针清零只是 7 分底线，之后必须对着实机截图做美学拔高或独立盲审；无实机环境时严禁虚报通过。
+`<SKILL_DIR>` 指当前 Skill 目录；`<python>` 指 Python 3.10+（macOS/Linux 常用 `python3`，Windows 常用 `py -3` 或 `python`）。
 
 ---
 
-## 一、任务路由（意图分流与按需参考）
+## 一、权限闸（路由前必判，严禁越权）
 
-### A. 新建界面、探索与专项工艺
-
-| 任务场景 | 执行边界 | 按需加载参考 |
-| --- | --- | --- |
-| **点名小改动**（文案/数值/指定间距颜色） | 直接改；涉及样式仅复看相邻区，不定方向不盲审 | 无 |
-| **新页面 / 艺术官网 / 多方向对比** | 五步主流程；主视觉严禁简笔画 SVG；对比做 3 套真差异方案 | [方向与艺术锚点](references/direction-and-art-anchors.md)、[视觉工艺与素材](references/visual-craft-and-media.md)、[DevTools 闭环](references/devtools-verification.md) |
-| **后台 / 控制台 / 桌面工具工作台** | 禁用 4 张 KPI 假卡模板，按对象选 10 套骨架 | [后台与工作台](references/workspace-dashboards.md)、[DevTools 闭环](references/devtools-verification.md) |
-| **表单、浮层弹窗、异常态与移动端** | 11 态状态机、焦点陷阱、安全区与 `mock_network` | [好用性表单与浮层](references/usability-forms-overlays.md) |
-| **单组件打磨 / 卡片容器 / 氛围特效** | 聚焦唯一主角，19 套卡片容器与 6 类 GPU 特效 | [组件卡片与克制特效](references/component-cards-effects.md) |
-| **动效编排 / 滚动叙事 / 互动小游戏** | 物理手感、滚动主角变化、小游戏状态机与 60fps | [动效与互动游玩](references/motion-and-interactive-play.md) |
-
-### B. 存量改造、规范治理与盲审
-
-| 任务场景 | 执行边界 | 按需加载参考 |
-| --- | --- | --- |
-| **老项目纯视觉翻新（Tier 1 / 2）** | 优化视觉层级与四态，**锁死接口、路由与流程** | [老项目视觉翻新](references/legacy-visual-renovation.md)、[DevTools 闭环](references/devtools-verification.md) |
-| **改流程 / 加新功能 / 原型落工程** | 沿用项目既有视觉与组件库，**不搬运原型 CSS** | [流程新功能与原型落地](references/legacy-flow-and-feature.md)、[DevTools 闭环](references/devtools-verification.md) |
-| **沉淀合并 `DESIGN.md` / 多页扩展** | DevTools 提取 Token 仲裁；锁共享壳再并行分工 | [设计规范与多页扩展](references/design-system-and-scaling.md) |
-| **去 AI 塑料感与美学精修** | 12 条黑名单清扫、反干瘪白板病与光学细节 | [精修与去塑料感](references/polish-and-antislop.md)、[视觉工艺与素材](references/visual-craft-and-media.md) |
-| **盲审派发 / 主观回改（如“不够高级”）** | 主 Agent 与隔离评审严格分卷，避免视角污染 | 主 Agent 读 [盲审派发与回改](references/review-handoff-and-revision.md)；评审读 [盲审手册](references/blind-reviewer-manual.md) |
-| **只读 UI/UX 评审** | 仅采集证据并按严重度报告后**停止**，不改代码 | [盲审手册](references/blind-reviewer-manual.md)、[DevTools 闭环](references/devtools-verification.md) |
+1. **零写入只读**：用户要求“只看现有产物/不要落任何文件”时，不启动浏览器或本地服务，不写截图、报告或临时文件。
+2. **不改源码但允许取证**：用户要求只读评审且允许实机取证时，先确认外部证据目录，严禁改动项目源码，仅做无副作用观察与只读探针。
+3. **获授权测试环境可写**：修改 UI 源码、提交表单、触发重试、保存刷新读回与网络 mock **仅在获授权的本地或测试环境执行**，严禁对生产或真实交易入口做破坏性试探。
 
 ---
 
-## 二、主流程（新建、改版与翻新通用五步）
+## 二、单主路由（权限闸 → 交付类型 → 1 个主场景 → 最多 1 个专项）
 
-### Step 1：定北极星与范围边界
+### A. 新建与体验设计
 
-1. 明确产品品类、核心操作对象与本次路由模式。
+| 主场景 | 执行边界与必读 / 不跑 | 按需参考 |
+| --- | --- | --- |
+| **说服型官网 / 品牌发布 / 多方向对比** | 仅此路由默认启用画册视觉与素材工艺；对比做 3 套真差异方案 | [方向与艺术锚点](references/direction-and-art-anchors.md)、[视觉工艺与素材](references/visual-craft-and-media.md) |
+| **后台 / 控制台 / 高密度工具** | 按 4 类决策维度选型，优先跨行比较与异常定位，不强加批量或画册风 | [后台与工作台](references/workspace-dashboards.md) |
+| **消费 App / 移动效率工具 / 表单浮层** | 优先单手完成、短路径、键盘焦点闭环与异常恢复，允许高彩度与原创图形 | [好用性表单与浮层](references/usability-forms-overlays.md) |
+| **单组件打磨 / 卡片容器 / 动效游玩** | 按 4 类组件契约实现；特效与动效默认关，仅对有明确用途者验证流畅度 | [组件卡片与克制特效](references/component-cards-effects.md) 或 [动效与互动游玩](references/motion-and-interactive-play.md) |
 
-2. 用 4 项具体决定收束方向：一句话物理/场景北极星、骨架与首屏任务、字族/4 级字号与色彩来源、核心状态与动效。
+### B. 存量改造、规范与实机审计
 
-3. **确认停止点**：未获直接执行授权且视觉方向未确认时，将上述决定压缩为 4–6 行（或对比页）发给用户并停下等待；全程只确认一次。
+| 主场景 | 执行边界与必读 / 不跑 | 按需参考 |
+| --- | --- | --- |
+| **老项目视觉与四态翻新（Tier 1 / 2）** | 先锁 API、校验、路由与任务结果；不改流程，新增关键点击须升级授权 | [老项目视觉翻新](references/legacy-visual-renovation.md) |
+| **改流程 / 加新功能 / 原型落工程（Tier 3）** | 沿用仓库既有组件与主题配置；不另起视觉方向，不整段搬运原型 CSS | [流程新功能与原型落地](references/legacy-flow-and-feature.md) |
+| **沉淀合并 `DESIGN.md` / 多页扩展** | 仓库配置与组件源码优先于运行态指纹；多页先锁共享壳再隔离目录分工 | [设计规范与多页扩展](references/design-system-and-scaling.md) |
+| **精修、主观回改或实机评审** | 实机核验必读 DevTools 闭环；只读评审交付报告后**停止**，不改源码 | [精修与去塑料感](references/polish-and-antislop.md)、[回改与复核派发](references/review-handoff-and-revision.md)、[隔离复核手册](references/blind-reviewer-manual.md)、[DevTools 闭环](references/devtools-verification.md) |
 
-### Step 2：主视觉前置、实现与结构减法
+---
 
-1. **先备主视觉再排版**：严禁用粗糙手写多边形 SVG 冒充地图、器物或插画；有生图能力时优先按锚点定制无字主视觉并无缝融合背景，无生图能力时靠超大刊物排版与真实交互切片撑场（见 [视觉工艺与素材](references/visual-craft-and-media.md)）。
+## 三、通用五步执行流
 
-2. 先打通代表页与端到端主路径（含空、加载、报错、成功态），按高审美中西文字体配对拉开字号与字重反差，主动控制中文断行防孤字。
+### Step 1：确认边界与场景适配
 
-3. **空间优先于边框**：先用留白、对齐与字阶分组；框线只留给可点卡片、输入控件与浮层，严禁卡片套娃与编造虚假业务指标。
+1. 先落实权限档位与交付物类型（仅评审 / 对比方案 / 设计规范 / 可运行代码）。
 
-### Step 3：Chrome DevTools MCP 实机取证与探针
+2. 用 4 项具体决定定方向：品类与核心任务、骨架与首要动作、贴合该场景的字体/色彩与材质策略、必须覆盖的交互状态。
 
-1. 攒完一批改动后，用 `resize_page` 检查 `1440×900` 与 `390×844`（单端任务只查目标端），执行 `take_screenshot` 并亲自看图。
+3. **确认停止点**：未获直接执行授权且核心方向未定，或老项目变更超出既定 Tier 时，发 4–6 行确认后停下；全程只确认一次。
 
-2. 用 `evaluate_script` 运行 `<SKILL_DIR>/scripts/devtools-audit.js`（默认 `format: "function"`），并检查 `list_console_messages` 与 `list_network_requests`，清零全部 `blockers`。
+### Step 2：实现主路径与质量底线
 
-3. 用 `take_snapshot` 与 `click` / `fill_form` / `press_key` 实测主路径和键盘焦点闭环；有网络依赖时用 `mock_network` 验收空态与 500 报错恢复，用 `emulate` 检查暗黑模式与减弱动效。
+1. 先打通端到端主任务与异常恢复，保持真实业务数据，不编造虚假指标，不留未接逻辑的假按钮（原型未接动作须明文标出）。
 
-### Step 4：AI-Slop 精修、美学拔高与独立盲审
+2. 所有场景均须守住四条基础底线：文本清晰可读、键盘 `Tab`/`Escape` 焦点可达、目标视口无内容丢失、分组清晰不重复套框。
 
-1. **探针清零只是 7 分底线**：对照 [精修与去塑料感](references/polish-and-antislop.md) 清除塑料感，并对照 [视觉工艺与素材](references/visual-craft-and-media.md) 的「美学拔高五问」对着实机截图拉升主视觉张力、材质纵深与三秒记忆点（警惕“干瘪白板病”）。
+3. 视觉表达服从产品场景：说服页重主视觉与记忆点；密集后台重扫描比较；消费 App 与移动工具重个性与单手直达。
 
-2. 新建页面、整体改版或标杆页，按 [盲审派发与回改](references/review-handoff-and-revision.md) 派发隔离评审者（标准 1 轮；深度冲 9 分模式最多 3 轮并同路径 UX 复核）。
+### Step 3：实机核验（按权限与 MCP 1.14.0 真实契约）
 
-3. 按严重度从高到低修复并复看受影响截图；出现审美漂移时保留最佳版本并说明取舍。
+1. 具备实机取证权限时，按 [DevTools 闭环](references/devtools-verification.md) 用单次 `emulate` 设置视口与偏好并回读实际尺寸，截桌面 `1440×900` 与手机 `390×844` 并亲自看图。
 
-### Step 5：失败恢复、交付与下一步
+2. 运行 `<SKILL_DIR>/scripts/devtools-audit.js` 后分别处理三类输出：`confirmed_blockers` 必须核实修复，`needs_review`（如图上文字、可滚弹窗、根容器裁切）由人工看图或交互验证，`coverage` 如实写入交付说明。
 
-- **失败与降级边界**：缺少 MCP、无法看图或无法启动本地服务时，保留已完成产物，明文说明停在哪一步、哪些项未实机验证及恢复方法，不虚报通过。
+3. 在获授权测试环境中走完固定主任务与异常恢复；若启用了网络拦截，按精确 `route/resourceType` 清理并复查确认无残留。
 
-- **交付说明固定 5 项**：选定方向与取舍（老项目含业务红线）、改动清单与未完成项、DevTools 探针与盲审结果、证据路径、以及下方「接下来可以做」。
+### Step 4：收敛复核与停止条件
 
-### 接下来可以做（阶段完成时按需附 1–3 条）
+1. 需要独立把关时，公开质量底线，仅向隔离复核者隐藏作者辩解、版本身份与前轮结论（见 [回改与复核派发](references/review-handoff-and-revision.md)）。
 
-小改动、停在确认点、用户已指定下一步或无人值守时不列。每次最多列 3 条带编号选项（第一条标推荐），用用户听得懂的话写清收益与代价，末尾附「回复编号就行，也可以直接说想改哪里」：
+2. 默认一轮：按固定主任务与整屏对照逐项关闭可复现缺陷；当无阻断缺陷且主路径无回归时立即停止，不追无校准小数分。
 
-| 刚完成的阶段 | 候选下一步 |
+### Step 5：降级声明、交付 5 项与下一步
+
+- **降级边界**：缺少 MCP、不可写测试数据或无看图环境时，保留已完成产物，明文写清停在哪一步、哪些项未验证与覆盖盲区，严禁虚报通过。
+
+- **交付固定 5 项**：权限档位与场景取舍、变更与未完成边界、实机核验结果（含 `needs_review` 与 `coverage`）、证据路径、以及下方候选下一步。
+
+| 刚完成的阶段 | 候选下一步（最多 3 条，小改动/确认点/无人值守时不列） |
 | --- | --- |
-| 首屏方向或对比页 | 深化完整页面与全状态；换一套方向骨架对比；沉淀全站设计规范 |
-| 单页或核心流程交付 | 沿用标杆页扩展其他页面；开启多轮冲 9 分深度盲审；补充动效与性能体检 |
-| 只读评审报告 | 按最高优先级的 2–3 条问题实施修复；先输出改造前后对比方案 |
+| 首屏方向或对比页 | 深化选定方向为完整可运行页面；更换一套骨架对比；沉淀 `DESIGN.md` |
+| 单页或核心流程交付 | 沿用标杆页扩展相邻路由；派隔离复核做端到端走查；补充浏览器行为测试 |
+| 只读评审报告 | 按最高优先级的 2–3 条确认缺陷实施修复；输出改造前后对比方案 |
 
 ---
 
-## 三、配套脚本速查
+## 四、配套脚本速查
 
-| 脚本 | 用途 | 调用方式 |
+| 脚本 | 用途与安全默认 | 调用方式 |
 | --- | --- | --- |
-| [scripts/devtools-audit.js](scripts/devtools-audit.js) | DOM/对比度/溢出/弹窗/无障碍/AI-Slop 综合探针 | 传给 Chrome DevTools `evaluate_script`（`sourcePath`，默认 `format: "function"`） |
-| [scripts/extract-design-tokens.js](scripts/extract-design-tokens.js) | 提取实时页面 CSS 变量、色板、字阶、圆角阴影与组件库特征 | 传给 Chrome DevTools `evaluate_script`（`sourcePath`，默认 `format: "function"`） |
-| [scripts/build_compare.py](scripts/build_compare.py) | 生成零依赖离线对比页（桌面/手机切换、眯眼块面查重、灯箱与一键复制选型） | `<python> "<SKILL_DIR>/scripts/build_compare.py" --title "对比" --out compare.html --item "方案A=a.html" --item "方案B=b.html"` |
+| [scripts/devtools-audit.js](scripts/devtools-audit.js) | 输出 `confirmed_blockers`、`needs_review` 与 `coverage` 的实机探针 | 传给 `evaluate_script`（共盘用 `sourcePath`，不共盘用内联 `function`） |
+| [scripts/extract-design-tokens.js](scripts/extract-design-tokens.js) | 递归采集运行态变量与样式偏差指纹（附跳过样式表与采样覆盖） | 传给 `evaluate_script`，用于核对仓库配置与现网偏差 |
+| [scripts/build_compare.py](scripts/build_compare.py) | 生成安全隔离的对比页（防脚本逃逸、iframe 沙箱、默认拒绝覆盖需 `--force`） | `<python> "<SKILL_DIR>/scripts/build_compare.py" --title "对比" --out compare.html --item "方案A=a.html"` |

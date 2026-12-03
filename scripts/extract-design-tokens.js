@@ -1,6 +1,7 @@
 async () => {
-  // otto-ui-craft: Live Design Token & Legacy UI Fingerprint Extractor
-  // Invoke via chrome-devtools evaluate_script (default format: "function").
+  // otto-ui-craft v1.2.0: Runtime style fingerprint & drift extractor.
+  // NOTE: Treat repository theme config & real component source as primary SSOT;
+  // use this script to detect live drift and disclose sampling/CORS coverage.
   try {
     if (document.fonts && document.fonts.ready) {
       await Promise.race([
@@ -17,32 +18,63 @@ async () => {
     return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none";
   };
 
-  // 1. Extract CSS custom properties defined on :root / html / body
+  // 1. Recursively collect custom properties across CSSOM (including @media, @layer, @supports, @scope)
   const rootStyle = css(document.documentElement);
-  const customProps = {};
-  const propNames = new Set();
-  for (const sheet of document.styleSheets) {
-    let rules;
-    try {
-      rules = sheet.cssRules;
-    } catch (_) {
-      continue; // Cross-origin stylesheet
-    }
-    if (!rules) continue;
-    for (const rule of rules) {
-      if (rule.selectorText && /^(:root|html|body)(\s|,|$)/i.test(rule.selectorText.trim())) {
-        for (const prop of rule.style) {
-          if (prop.startsWith("--")) propNames.add(prop);
-        }
+  const bodyStyle = css(document.body);
+  const rootPropNames = new Set();
+  const bodyPropNames = new Set();
+  let sheetsTotal = document.styleSheets.length;
+  let sheetsReadable = 0;
+  let sheetsCrossOriginSkipped = 0;
+
+  const walkRules = (ruleList) => {
+    if (!ruleList) return;
+    for (const rule of ruleList) {
+      if (rule.cssRules && rule.cssRules.length) {
+        walkRules(rule.cssRules);
+      }
+      if (!rule.selectorText || !rule.style) continue;
+      const sel = rule.selectorText.trim();
+      const targetsRoot = /(^|,\s*)(:root|html)(\[|::?|\s|,|$)/i.test(sel);
+      const targetsBody = /(^|,\s*)body(\[|::?|\s|,|$)/i.test(sel);
+      if (!targetsRoot && !targetsBody) continue;
+      for (const prop of rule.style) {
+        if (!prop.startsWith("--")) continue;
+        if (targetsRoot) rootPropNames.add(prop);
+        if (targetsBody) bodyPropNames.add(prop);
       }
     }
+  };
+
+  for (const sheet of document.styleSheets) {
+    try {
+      const rules = sheet.cssRules;
+      sheetsReadable++;
+      walkRules(rules);
+    } catch (_) {
+      sheetsCrossOriginSkipped++;
+    }
   }
-  for (const name of [...propNames].slice(0, 120)) {
+  // Include inline custom properties on <html> and <body>
+  for (const prop of document.documentElement.style) {
+    if (prop.startsWith("--")) rootPropNames.add(prop);
+  }
+  for (const prop of document.body.style) {
+    if (prop.startsWith("--")) bodyPropNames.add(prop);
+  }
+
+  const customProps = {};
+  for (const name of [...rootPropNames].slice(0, 120)) {
     const val = rootStyle.getPropertyValue(name).trim();
     if (val) customProps[name] = val;
   }
+  for (const name of [...bodyPropNames].slice(0, 60)) {
+    if (name in customProps) continue;
+    const val = bodyStyle.getPropertyValue(name).trim();
+    if (val) customProps[`body:${name}`] = val;
+  }
 
-  // 2. Frequency counters for real computed visual tokens
+  // 2. Sample computed visual values (disclosing total DOM vs sampled count)
   const bump = (map, key) => {
     if (!key || key === "none" || key === "rgba(0, 0, 0, 0)" || key === "transparent") return;
     map.set(key, (map.get(key) || 0) + 1);
@@ -63,7 +95,6 @@ async () => {
   const shadows = new Map();
   const maxWidths = new Map();
 
-  const bodyStyle = css(document.body);
   bump(bgColors, bodyStyle.backgroundColor);
   bump(textColors, bodyStyle.color);
   bump(fontFamilies, bodyStyle.fontFamily);
@@ -84,7 +115,9 @@ async () => {
     }
   }
 
-  const nodes = [...document.body.querySelectorAll("*")].slice(0, 1500);
+  const allDomNodes = [...document.body.querySelectorAll("*")];
+  const SAMPLE_LIMIT = 1500;
+  const nodes = allDomNodes.slice(0, SAMPLE_LIMIT);
   const classSample = new Set();
 
   for (const el of nodes) {
@@ -107,33 +140,43 @@ async () => {
     }
     if (typeof el.className === "string") {
       for (const c of el.className.split(/\s+/)) {
-        if (c && classSample.size < 600) classSample.add(c);
+        if (c && classSample.size < 800) classSample.add(c);
       }
     }
   }
 
-  // 3. Detect UI libraries / CSS frameworks present in the live DOM
+  // 3. Conservative unverified UI-library hints (verify against package.json in repo!)
   const clsArr = [...classSample];
-  const libraries = [];
-  if (clsArr.some((c) => /^(flex|grid|px-\d|py-\d|text-(sm|base|lg|xl)|bg-\w+-\d{2,3})$/.test(c))) {
-    libraries.push("Tailwind CSS");
-  }
-  if (clsArr.some((c) => c.startsWith("ant-"))) libraries.push("Ant Design");
-  if (clsArr.some((c) => c.startsWith("el-"))) libraries.push("Element UI / Element Plus");
-  if (clsArr.some((c) => c.startsWith("Mui"))) libraries.push("Material UI (MUI)");
-  if (clsArr.some((c) => c.startsWith("chakra-"))) libraries.push("Chakra UI");
-  if (document.querySelector("[data-radix-popper-content-wrapper],[data-slot]")) {
-    libraries.push("Radix UI / shadcn/ui");
-  }
-  if (clsArr.some((c) => /^(container|row|col-md-|btn-primary)$/.test(c))) {
-    libraries.push("Bootstrap");
+  const libraryHints = [];
+  const twCount = clsArr.filter((c) => /^(px-\d|py-\d|gap-\d|rounded-(md|lg|xl)|bg-[a-z]+-\d{2,3}|text-(xs|sm|base|lg|xl))$/.test(c)).length;
+  if (twCount >= 4) libraryHints.push("Tailwind CSS (utility pattern)");
+  if (clsArr.some((c) => /^ant-(btn|table|modal|input|layout)/.test(c))) libraryHints.push("Ant Design");
+  if (clsArr.some((c) => /^el-(button|table|dialog|input|form)/.test(c))) libraryHints.push("Element UI / Element Plus");
+  if (clsArr.some((c) => /^Mui(Button|Paper|Dialog|Typography|Table)/.test(c))) libraryHints.push("Material UI (MUI)");
+  if (clsArr.some((c) => /^chakra-/.test(c))) libraryHints.push("Chakra UI");
+  if (document.querySelector("[data-radix-popper-content-wrapper],[data-radix-collection-item]")) {
+    libraryHints.push("Radix UI");
   }
 
+  const prefersDark =
+    typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches;
+
   return {
+    role: "runtime-fingerprint-for-drift-check",
+    note: "以仓库主题配置与组件源码为第一事实来源；本输出仅反映当前采样视口与主题下的运行态指纹。",
     url: window.location.href,
     title: document.title,
     viewport: { width: window.innerWidth, height: window.innerHeight },
-    detectedLibraries: libraries,
+    colorSchemeHint: prefersDark ? "dark" : "light",
+    coverage: {
+      stylesheetsTotal: sheetsTotal,
+      stylesheetsReadable: sheetsReadable,
+      stylesheetsCrossOriginSkipped: sheetsCrossOriginSkipped,
+      sampledElements: nodes.length,
+      totalElementsInDom: allDomNodes.length,
+      truncatedDom: allDomNodes.length > SAMPLE_LIMIT,
+    },
+    unverifiedLibraryHints: libraryHints,
     bodyDefaults: {
       backgroundColor: bodyStyle.backgroundColor,
       color: bodyStyle.color,
@@ -155,7 +198,7 @@ async () => {
     radii: topN(radii, 8),
     shadows: topN(shadows, 6),
     containerMaxWidths: topN(maxWidths, 6),
-    cssVariablesCount: propNames.size,
+    cssVariablesCount: rootPropNames.size + bodyPropNames.size,
     cssVariablesSample: customProps,
   };
 }
