@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="404" viewBox="0 0 1200 404"
+     role="img" aria-labelledby="ouc-hero-en-light-title ouc-hero-en-light-desc">
+  <title id="ouc-hero-en-light-title">otto-ui-craft — Web UI design, safe legacy renovation, and real-browser verification skill</title>
+  <desc id="ouc-hero-en-light-desc">Editorial blueprint hero for otto-ui-craft: left column summarizes three-tier permission gates, scene-fit Web UI design, and real-browser auditing; right focal inspection sheet displays a DevTools audit readout splitting confirmed blockers, manual review items, coverage counts, and sandboxed comparison output.</desc>
+
+  <!-- Outer studio blueprint canvas -->
+  <rect x="1" y="1" width="1198" height="402" rx="22" fill="#F6F7F9" stroke="#D9E0E8" stroke-width="1.5"/>
+
+  <!-- Architectural hairlines on left column -->
+  <line x1="54" y1="74" x2="544" y2="74" stroke="#E2E8EE" stroke-width="1"/>
+  <line x1="54" y1="312" x2="544" y2="312" stroke="#E2E8EE" stroke-width="1"/>
+
+  <!-- Left: Editorial Typography -->
+  <g id="hero-copy" transform="translate(54 44)">
+    <text x="0" y="12" fill="#145C78" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" letter-spacing="1.0">3-TIER GATES  |  UI CRAFT  |  DEVTOOLS MCP</text>
+
+    <text x="0" y="96" fill="#151922" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="48" font-weight="750" letter-spacing="-1.4">otto-ui-craft</text>
+
+    <text x="0" y="150" fill="#151922" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="23" font-weight="500">Design fit-to-scene Web UIs.</text>
+    <text x="0" y="183" fill="#151922" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="23" font-weight="500">Verify real browsers before handoff.</text>
+
+    <text x="0" y="229" fill="#363E4D" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="19">Compare 3 directions, renovate legacy tiers safely,</text>
+    <text x="0" y="256" fill="#363E4D" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="19">and audit contrast, focus, and viewports live.</text>
+
+    <!-- Single solid anchor stamp + quiet inline permission strip -->
+    <g transform="translate(0 286)">
+      <rect x="0" y="0" width="116" height="32" rx="16" fill="#151922"/>
+      <text x="58" y="21" text-anchor="middle" fill="#F6F7F9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600">3 Gates</text>
+      <text x="132" y="22" fill="#363E4D" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">zero-write | evidence | test-env</text>
+    </g>
+  </g>
+
+  <!-- Right: Single Elevated Browser Inspection Sheet -->
+  <g id="hero-proof" transform="translate(580 28)">
+    <rect x="0" y="0" width="572" height="348" rx="14" fill="#FFFFFF" stroke="#D9E0E8" stroke-width="1.5" data-theme-role="focal-card"/>
+    <!-- Signature cerulean inspection rail -->
+    <rect x="0" y="14" width="4" height="320" rx="2" fill="#145C78"/>
+
+    <!-- Inspection sheet header -->
+    <text x="28" y="38" fill="#145C78" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" letter-spacing="0.6">DEVTOOLS AUDIT  |  1440x900 &amp; 390x844</text>
+    <rect x="444" y="18" width="102" height="28" rx="14" fill="#E6F2F6"/>
+    <text x="495" y="37" text-anchor="middle" fill="#145C78" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700">MCP 1.14</text>
+    <line x1="28" y1="58" x2="546" y2="58" stroke="#E2E8EE" stroke-width="1"/>
+
+    <!-- Tier 1: Confirmed Blockers -->
+    <rect x="28" y="72" width="518" height="70" rx="10" fill="#FCECEB"/>
+    <text x="44" y="100" fill="#A12E28" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700">BLOCKER [3] aria-hidden focus, contrast 2.4:1</text>
+    <text x="44" y="126" fill="#A12E28" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">missing &lt;label&gt;, CTA clipped at 390x844</text>
+
+    <!-- Tier 2: Needs Manual Review -->
+    <rect x="28" y="154" width="518" height="70" rx="10" fill="#FBF2E4"/>
+    <text x="44" y="182" fill="#8A4B08" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700">REVIEW [3] photo text, fixed-bar scroll-pad</text>
+    <text x="44" y="208" fill="#8A4B08" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">keyboard h-scroll &amp; modal -&gt; inspect live</text>
+
+    <!-- Divider -->
+    <line x1="28" y1="240" x2="546" y2="240" stroke="#E2E8EE" stroke-width="1"/>
+
+    <!-- Coverage & Safety Boundary Readout -->
+    <text x="28" y="268" fill="#363E4D" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">COVERAGE  12 solid checked | 4 complex flagged</text>
+    <text x="28" y="296" fill="#176040" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700">SAFE  sandboxed compare.html | mocks verified</text>
+    <text x="28" y="324" fill="#576173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">scripts/devtools-audit.js  |  build_compare.py</text>
+  </g>
+</svg>

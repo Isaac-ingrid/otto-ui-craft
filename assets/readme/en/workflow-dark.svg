@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="396" viewBox="0 0 1200 396"
+     role="img" aria-labelledby="ouc-pipe-en-dark-title ouc-pipe-en-dark-desc">
+  <title id="ouc-pipe-en-dark-title">otto-ui-craft Three-Stage Permission, Design, and Browser Verification Pipeline</title>
+  <desc id="ouc-pipe-en-dark-desc">Three architectural stages: Stage 1 sets the three-tier permission gate and routes to one primary UI scene; Stage 2 builds scene-fit layouts, sandboxed comparisons, and keyboard-accessible states; Stage 3 runs real-browser DevTools verification splitting confirmed blockers from manual review items and reporting coverage.</desc>
+
+  <!-- Outer studio blueprint canvas -->
+  <rect x="1" y="1" width="1198" height="394" rx="22" fill="#0F1318" stroke="#283342" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="48" y="48" fill="#68C3E2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" letter-spacing="1.2">PERMISSION-GATED UI &amp; VERIFICATION RAIL</text>
+  <text x="1152" y="48" text-anchor="end" fill="#C5CFDC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">GATE &amp; ROUTE  |  SCENE BUILD  |  BROWSER VERIFY</text>
+  <line x1="48" y1="68" x2="1152" y2="68" stroke="#242F3D" stroke-width="1"/>
+
+  <!-- Stage 01: Quiet architectural column -->
+  <g id="stage-gate" transform="translate(48 92)">
+    <text x="0" y="28" fill="#68C3E2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700">01  PERMISSION &amp; ROUTE</text>
+    <text x="0" y="66" fill="#F1F5F9" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" font-weight="700">Gate Before Editing</text>
+
+    <text x="0" y="110" fill="#C5CFDC" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="18">• Zero-write, evidence, or test</text>
+    <text x="0" y="144" fill="#C5CFDC" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="18">• 1 primary scene + &lt;=1 add-on</text>
+    <text x="0" y="178" fill="#C5CFDC" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="18">• Lock legacy APIs &amp; routes</text>
+
+    <rect x="0" y="198" width="144" height="30" rx="15" fill="#1F2834"/>
+    <text x="72" y="218" text-anchor="middle" fill="#C5CFDC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">SKILL.md</text>
+  </g>
+
+  <!-- Quiet vertical divider 1 -->
+  <line x1="394" y1="98" x2="394" y2="176" stroke="#242F3D" stroke-width="1"/>
+  <line x1="394" y1="218" x2="394" y2="308" stroke="#242F3D" stroke-width="1"/>
+  <text x="394" y="204" text-anchor="middle" fill="#68C3E2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20">→</text>
+
+  <!-- Stage 02: Quiet architectural column -->
+  <g id="stage-build" transform="translate(424 92)">
+    <text x="0" y="28" fill="#68C3E2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700">02  BUILD BY SCENE</text>
+    <text x="0" y="66" fill="#F1F5F9" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" font-weight="700">Fit Design to Task</text>
+
+    <text x="0" y="110" fill="#C5CFDC" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="18">• 3 directions + sandbox board</text>
+    <text x="0" y="144" fill="#C5CFDC" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="18">• Dense tables vs mobile flow</text>
+    <text x="0" y="178" fill="#C5CFDC" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="18">• Baseline &lt;dialog&gt;, Tab/Esc, IME</text>
+
+    <rect x="0" y="198" width="212" height="30" rx="15" fill="#1F2834"/>
+    <text x="106" y="218" text-anchor="middle" fill="#C5CFDC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">build_compare.py</text>
+  </g>
+
+  <!-- Arrow into single Focal Stage 03 -->
+  <text x="758" y="206" text-anchor="middle" fill="#F1F5F9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="22" font-weight="700">→</text>
+
+  <!-- Stage 03: Single Elevated Focal Verification Gate -->
+  <g id="stage-verify" transform="translate(786 84)">
+    <rect x="0" y="0" width="366" height="242" rx="14" fill="#161C24" stroke="#334356" stroke-width="1.5" data-theme-role="focal-card"/>
+    <rect x="0" y="14" width="4" height="214" rx="2" fill="#68C3E2"/>
+
+    <text x="28" y="34" fill="#68C3E2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700">03  REAL-BROWSER GATE</text>
+    <text x="28" y="72" fill="#F1F5F9" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" font-weight="700">Three-Tier Audit</text>
+
+    <text x="28" y="114" fill="#C5CFDC" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="18">• Single emulate: 1440 &amp; 390px</text>
+    <text x="28" y="146" fill="#C5CFDC" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="18">• Split blockers vs review items</text>
+    <text x="28" y="178" fill="#C5CFDC" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="18">• Clear mocks &amp; log coverage</text>
+
+    <rect x="28" y="196" width="224" height="30" rx="15" fill="#F1F5F9"/>
+    <text x="140" y="216" text-anchor="middle" fill="#0F1318" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600">devtools-audit.js</text>
+  </g>
+
+  <!-- Footnote -->
+  <line x1="48" y1="346" x2="1152" y2="346" stroke="#242F3D" stroke-width="1"/>
+  <text x="48" y="374" fill="#C5CFDC" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="18">Degradation rule: without MCP or browser access, ship completed artifacts and list unverified checks plainly.</text>
+</svg>

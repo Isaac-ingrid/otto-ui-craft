@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="396" viewBox="0 0 1200 396"
+     role="img" aria-labelledby="ouc-pipe-zh-light-title ouc-pipe-zh-light-desc">
+  <title id="ouc-pipe-zh-light-title">otto-ui-craft 三阶段权限闸、分场景设计与实机验收流程</title>
+  <desc id="ouc-pipe-zh-light-desc">三段式工作流：阶段一先判定三档权限并锁定单一主场景与存量契约；阶段二按产品场景实现布局、交互状态与沙箱隔离对比页；阶段三通过 Chrome DevTools MCP 进行双视口三分级实机核验并清理拦截。</desc>
+
+  <!-- 外层蓝图画布 -->
+  <rect x="1" y="1" width="1198" height="394" rx="22" fill="#F6F7F9" stroke="#D9E0E8" stroke-width="1.5"/>
+
+  <!-- 顶部通栏 -->
+  <text x="48" y="48" fill="#145C78" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="700" letter-spacing="0.8">三档权限与实机验收流水线</text>
+  <text x="1152" y="48" text-anchor="end" fill="#363E4D" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="16">权限闸定路由  |  分场景实现  |  实机分级核验</text>
+  <line x1="48" y1="68" x2="1152" y2="68" stroke="#E2E8EE" stroke-width="1"/>
+
+  <!-- 阶段 01 -->
+  <g id="stage-gate" transform="translate(48 92)">
+    <text x="0" y="28" fill="#145C78" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="700">01  权限闸与路由</text>
+    <text x="0" y="66" fill="#151922" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" font-weight="700">先定边界再动手</text>
+
+    <text x="0" y="110" fill="#363E4D" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="19">• 判零写入、仅取证或测试可写</text>
+    <text x="0" y="144" fill="#363E4D" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="19">• 选 1 主场景加最多 1 专项</text>
+    <text x="0" y="178" fill="#363E4D" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="19">• 老项目先锁接口、校验与路由</text>
+
+    <rect x="0" y="198" width="144" height="30" rx="15" fill="#E8EDF2"/>
+    <text x="72" y="218" text-anchor="middle" fill="#363E4D" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">SKILL.md</text>
+  </g>
+
+  <!-- 分隔线 1 -->
+  <line x1="394" y1="98" x2="394" y2="176" stroke="#E2E8EE" stroke-width="1"/>
+  <line x1="394" y1="218" x2="394" y2="308" stroke="#E2E8EE" stroke-width="1"/>
+  <text x="394" y="204" text-anchor="middle" fill="#145C78" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20">→</text>
+
+  <!-- 阶段 02 -->
+  <g id="stage-build" transform="translate(424 92)">
+    <text x="0" y="28" fill="#145C78" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="700">02  分场景实现</text>
+    <text x="0" y="66" fill="#151922" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" font-weight="700">按任务选视觉布局</text>
+
+    <text x="0" y="110" fill="#363E4D" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="19">• 官网出 3 套差异方案对比页</text>
+    <text x="0" y="144" fill="#363E4D" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="19">• 后台重跨行比较，移动重单手</text>
+    <text x="0" y="178" fill="#363E4D" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="19">• 守原生 &lt;dialog&gt;、焦点与实态</text>
+
+    <rect x="0" y="198" width="212" height="30" rx="15" fill="#E8EDF2"/>
+    <text x="106" y="218" text-anchor="middle" fill="#363E4D" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">build_compare.py</text>
+  </g>
+
+  <!-- 箭头指向焦点阶段 03 -->
+  <text x="758" y="206" text-anchor="middle" fill="#151922" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="22" font-weight="700">→</text>
+
+  <!-- 阶段 03：单焦点实机核验卡片 -->
+  <g id="stage-verify" transform="translate(786 84)">
+    <rect x="0" y="0" width="366" height="242" rx="14" fill="#FFFFFF" stroke="#D9E0E8" stroke-width="1.5" data-theme-role="focal-card"/>
+    <rect x="0" y="14" width="4" height="214" rx="2" fill="#145C78"/>
+
+    <text x="28" y="34" fill="#145C78" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="700">03  实机核验收口</text>
+    <text x="28" y="72" fill="#151922" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" font-weight="700">三分级探针与复核</text>
+
+    <text x="28" y="114" fill="#363E4D" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="19">• 单次 emulate 检双视口</text>
+    <text x="28" y="146" fill="#363E4D" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="19">• 区分确认阻断与人工复核项</text>
+    <text x="28" y="178" fill="#363E4D" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="19">• 显式清拦截并附覆盖率统计</text>
+
+    <rect x="28" y="196" width="224" height="30" rx="15" fill="#151922"/>
+    <text x="140" y="216" text-anchor="middle" fill="#F6F7F9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600">devtools-audit.js</text>
+  </g>
+
+  <!-- 底部降级声明 -->
+  <line x1="48" y1="346" x2="1152" y2="346" stroke="#E2E8EE" stroke-width="1"/>
+  <text x="48" y="374" fill="#363E4D" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="18">降级底线：缺少 MCP、无测试写权限或无法看图时，保留已完成产物并明文列出未验证项，绝不虚报通过。</text>
+</svg>
